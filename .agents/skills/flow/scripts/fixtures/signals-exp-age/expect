@@ -1,0 +1,5 @@
+exit: 0
+flags: signals, brief
+自上次 retro 2
+未结实验：2（EXP-A exp_age_rounds=2 window=1 expired；EXP-B exp_age_rounds=2 window=10）
+due: no | rounds=2 | p1=0 | friction=0 | friction_repeat=0 | parks=0 | open_expired=1 | source=docs

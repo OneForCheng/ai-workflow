@@ -69,3 +69,4 @@ frozen: c3766cbd26bc
 - 前置 Feature：FEAT-002（run / 证据体系）、FEAT-003（quick 档）
 - Plans：PLAN-20261117-retro-signals
 - Designs：DES-arch-run-protocol（状态语义更新）、DES-arch-retro-signals（新增）
+- 后继 Feature：FEAT-008

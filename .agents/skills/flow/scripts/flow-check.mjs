@@ -879,8 +879,8 @@ function fieldAfter(body, prefix) {
   return vals.join(' ');
 }
 
-/** 「无」判定：只认独立值（`无` / `无 / …` / `无（…）` / `无｜…`），避免「无法…」「无 CI 权限」被误判 */
-const NONE_VALUE_RE = /^无(?=$|[\s]*[\/／（(：:、,，.。;；｜|])/;
+/** 「无」判定：只认独立值（`无` / `无 / …` / `无（…）` / `无｜…` / `无。`），避免「无法…」「无 .agents」「无 CI 权限」被误判 */
+const NONE_VALUE_RE = /^无(?=$|[\s]*[\/／（(：:、,，。;；｜|]|。(?:\s|$))/;
 
 const isNoneValue = (v) => NONE_VALUE_RE.test(String(v).trim());
 
@@ -889,6 +889,11 @@ const stripListMarker = (s) => String(s).trim().replace(/^(?:[-*]|\d+\.)\s+/, ''
 
 /** 摩擦主题词表：首命中生效，other 兜底（顺序即优先级；英文加词边界与常见复数） */
 const FRICTION_TOPIC_RULES = [
+  // meta 优先：仅路径 / 入口约定，不计入工程摩擦 Plan 数（见 signalsOf）
+  [
+    'meta',
+    /全局\s*skill|须用全局|无\s*\.agents|\.agents\s*软链|flow-check\s*软链|软链.*flow-check|flow-check.*路径|skill\s*路径/i,
+  ],
   ['env', /沙箱|权限|\bpermission\b|operation not permitted|\beacces\b|git 元数据|\bnvm\b/i],
   ['ui', /\bplaywright\b|截图|视觉基线|ui\s*基线|基线(?:漂移|过期|失败|差异)/i],
   ['gate', /checkstyle|权威门禁|权威档|长期红|门禁长期/i],
@@ -1035,13 +1040,18 @@ function signalsOf(res) {
           fallback
             .split(/\s+(?=(?:[-*]|\d+\.)\s+)/)
             .some((s) => !isNoneValue(stripListMarker(s))));
-    if (hasFriction) friction++;
     const entryTexts = hasFriction ? (entries.length ? entries : [fr]) : [];
+    const topics = entryTexts.map(topicOfFriction);
+    // 仅当存在非 meta 条目（或无法解析条目）时计入工程摩擦；全 meta 不推高 due
+    if (hasFriction) {
+      const allMeta = entryTexts.length > 0 && topics.every((t) => t === 'meta');
+      if (!allMeta) friction++;
+    }
     for (const entry of entryTexts) {
       detailAll.push({ id: p.data.id || p.base, entry });
       if (!/落点[：:]/.test(entry)) noLanding++;
     }
-    for (const topic of new Set(entryTexts.map(topicOfFriction))) {
+    for (const topic of new Set(topics)) {
       topicCounts.set(topic, (topicCounts.get(topic) || 0) + 1);
     }
     const wv = fieldAfter(p.body, 'waiver');
@@ -1050,10 +1060,12 @@ function signalsOf(res) {
   const frictionTopics = [...topicCounts.entries()].sort(
     (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
   );
-  const frictionRepeat = frictionTopics.filter(([, n]) => n >= 2).length;
+  // friction_repeat 不含 meta（路径约定噪声不参与重复主题告警）
+  const frictionRepeat = frictionTopics.filter(([t, n]) => t !== 'meta' && n >= 2).length;
   const frictionDetails = detailAll.slice(-5);
 
   let open = 0;
+  const openExps = [];
   const latestRetro = retros.length ? retros[retros.length - 1] : null;
   if (latestRetro) {
     for (const t of parseTables(latestRetro.body)) {
@@ -1061,12 +1073,24 @@ function signalsOf(res) {
       const head = t[0].map((c) => c.toLowerCase());
       const si = head.findIndex((c) => c.includes('状态'));
       const ii = head.findIndex((c) => c.includes('实验') || c === 'id');
+      const wi = head.findIndex((c) => c.includes('窗口'));
       if (si < 0 || ii < 0) continue;
       for (const row of t.slice(1)) {
-        if (row[si] && /open|观察|待观察|running/i.test(row[si])) open++;
+        if (!(row[si] && /open|观察|待观察|running/i.test(row[si]))) continue;
+        open++;
+        const id = (row[ii] || '').trim() || '?';
+        let windowRounds = null;
+        if (wi >= 0 && row[wi]) {
+          const wm = String(row[wi]).match(/(\d+)\s*轮/);
+          if (wm) windowRounds = Number(wm[1]);
+        }
+        const age = rounds;
+        const expired = windowRounds !== null && age > windowRounds;
+        openExps.push({ id, age, window: windowRounds, expired });
       }
     }
   }
+  const openExpired = openExps.filter((e) => e.expired).length;
 
   let runs = 0;
   let parked = 0;
@@ -1114,7 +1138,8 @@ function signalsOf(res) {
   if (parked >= 3) reasons.push('park≥3');
   return {
     plans: plans.length, tiers, rounds, p1, p2, friction, waiver, checklist, skip,
-    open, runs, parked, decisions, hasFlow, lastRetroDate, frictionDetails, frictionDetailsAll: detailAll,
+    open, openExps, openExpired, runs, parked, decisions, hasFlow, lastRetroDate,
+    frictionDetails, frictionDetailsAll: detailAll,
     frictionTopics, frictionRepeat, noLanding,
     due: reasons.length > 0, reasons,
   };
@@ -1142,14 +1167,23 @@ function renderSignals(sig, opts = {}) {
     `- 摩擦主题：${sig.frictionTopics.length ? sig.frictionTopics.map(([t, n]) => `${t} ${n}`).join(' / ') : '无'}（friction_repeat=${sig.frictionRepeat}）`,
     `- 无落点摩擦：${sig.noLanding} 条`,
     `- 运行：parked ${sig.parked} / decision_auto ${sig.decisions}`,
-    `- 未结实验：${sig.open}`,
+    `- 未结实验：${sig.open}${
+      sig.openExps && sig.openExps.length
+        ? `（${sig.openExps
+            .map((e) => {
+              const win = e.window !== null && e.window !== undefined ? ` window=${e.window}` : '';
+              return `${e.id} exp_age_rounds=${e.age}${win}${e.expired ? ' expired' : ''}`;
+            })
+            .join('；')}）`
+        : ''
+    }`,
     `- 触发：due: ${sig.due ? 'yes' : 'no'}${sig.due ? `（${sig.reasons.join('、')}）` : ''}`,
-    '- 规则：轮次≥5 或 P1≥3 或 摩擦≥3 或 park≥3',
+    '- 规则：轮次≥5 或 P1≥3 或 摩擦≥3 或 park≥3（全 meta 路径摩擦不计入摩擦阈值）',
   ].join('\n');
 }
 
 function renderBrief(sig) {
-  return `due: ${sig.due ? 'yes' : 'no'} | rounds=${sig.rounds} | p1=${sig.p1} | friction=${sig.friction} | friction_repeat=${sig.frictionRepeat} | parks=${sig.parked} | source=${sig.hasFlow ? 'flow+docs' : 'docs'}`;
+  return `due: ${sig.due ? 'yes' : 'no'} | rounds=${sig.rounds} | p1=${sig.p1} | friction=${sig.friction} | friction_repeat=${sig.frictionRepeat} | parks=${sig.parked} | open_expired=${sig.openExpired || 0} | source=${sig.hasFlow ? 'flow+docs' : 'docs'}`;
 }
 
 function buildMap(res) {

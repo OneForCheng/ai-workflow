@@ -6,7 +6,7 @@ status: current
 domain: arch
 scope: [workflow, docs, quality-gates, review]
 anchors: [.agents/skills/flow/**]
-updated: 2026-11-20
+updated: 2026-12-02
 ---
 
 # 流程契约（证据与判定）
@@ -56,8 +56,8 @@ updated: 2026-11-20
 契约文件 `docs/standards/quality-gates.md`，`gates` 列表字段：`id` / `layer`（term·req·code·arch·func·doc）/ `fast` / `full` / `on_fail`（fix·park）。
 
 - Go 迭代跑 `fast`，收尾与 CI 跑 `full`；`fast: none` 表示缺局部入口
-- 归因三分：**本轮引入**（修，最多 3 次）/ **既有无关**（waiver 后继续）/ **门禁本身错**（改门禁 + 机检建议）
-- waiver 必须写「门禁 | 原因 | 复检时点」；无 waiver 的跳过视为未验证
+- 归因四分：**本轮引入**（修，最多 3 次）/ **既有基线红**（只写 waiver；系统性可改进时另记摩擦）/ **环境·flake**（只记摩擦，不写 waiver）/ **门禁本身错**（摩擦 + 机检建议）
+- waiver **仅**用于既有基线红（或用户确认的历史遗留豁免），必须写「门禁 | 原因 | 复检时点」；禁止把 flake / 缺工具 / 路径入口写成 waiver；无 waiver 的跳过视为未验证
 
 ## Feature 冻结
 
@@ -99,9 +99,9 @@ updated: 2026-11-20
 | `--trace` | Plan 覆盖矩阵校验 + 手填用户名 WARN | 是 |
 | `--gates` | 质量门契约结构校验 | 是 |
 | `--state` | `.flow/` 状态、账本、成员仓清单校验 | 是 |
-| `--signals` | 跨轮信号摘要（轮次 / tier / Review / 摩擦明细 + 摩擦主题与 `friction_repeat` + 窗口内无落点条数；`--detail` 时输出全部摩擦明细） | 否（仅展示） |
+| `--signals` | 跨轮信号摘要（轮次 / tier / Review / 摩擦明细 + 主题含 `meta` 与 `friction_repeat` + 无落点条数 + 未结实验 `exp_age_rounds`/`expired`；`--detail` 时输出全部摩擦明细） | 否（仅展示） |
 | `--detail` | 配合 `--signals` 输出全部摩擦明细（隐含 `--signals`；**不截断**） | 否（仅展示） |
-| `--brief` | 一行 due 判定（含 `friction_repeat`） | 否（仅展示） |
+| `--brief` | 一行 due 判定（含 `friction_repeat`、`open_expired`） | 否（仅展示） |
 | `--freeze <ID>` | 打印 Feature 需求块哈希（只读） | 否 |
 | `--fixtures` | 运行全部自测样本（`expect` 可声明 `flags: trace/gates/map/state/signals/detail/brief/strict`；消息片段支持 `{docsDir}` 占位） | 是（全过才 0） |
 
@@ -109,5 +109,6 @@ updated: 2026-11-20
 - **Plan 漂移**：Plan 的 `## 8. 执行结果与偏差`（兼容无编号写法）去 HTML 注释、标题与表格分隔行后仍有正文，而 `status` 仍为 `draft`/`active` → WARN；`--strict` 升级为 error。确需保持 `active`（未完成 / 多轮）时应在 §8 注明遗留
 - **Feature 漂移**：全部 AC 已勾但 `status` 仍为 `draft`/`active`、`status=done` 但有未勾 AC、或 `status=done` 缺 `frozen` → WARN；`--strict` 升级为 error
 - **落点**：摩擦条目必填 `落点`（`<文件 / 脚本>` 或 `流程改进`）；`--signals` 输出窗口内无落点条数，不阻断 G2
-- **摩擦主题**：先剥离反引号代码段，再按固定词表（`env` / `ui` / `gate` / `build` / `test` / `lint` / `db` / `ci` / `tooling` / `docs`，`other` 兜底）归类「现象」部分（首个 `｜`/`|` 之前）；`flyway` 归 `db`、`nvm` 与权限类（含 CI 权限）归 `env`；`friction_repeat` = 窗口内出现在 ≥2 个 Plan 的 topic 数（同 Plan 去重）。`friction` 总数仍按字段值是否非「无」判定（与既有口径一致；字段值为「无」时忽略其下列表项），waiver 与 Review 判定不变
+- **摩擦主题**：先剥离反引号代码段，再按固定词表（`meta` 优先，然后 `env` / `ui` / `gate` / `build` / `test` / `lint` / `db` / `ci` / `tooling` / `docs`，`other` 兜底）归类「现象」部分（首个 `｜`/`|` 之前）；`flyway` 归 `db`、`nvm` 与权限类（含 CI 权限）归 `env`；仅路径/入口约定归 `meta`。`friction_repeat` = 窗口内出现在 ≥2 个 Plan 的**非 meta** topic 数（同 Plan 去重）。`friction` 计数：字段非「无」且存在至少一条**非 meta** 条目的 Plan 数（全 meta Plan 不计入、不推高 due）；明细与主题仍包含 meta。waiver 与 Review 判定不变
+- **实验年龄**：最新 RETRO 中状态为 open 的行输出 `exp_age_rounds`（= 自该 RETRO `plans_total` 起的 Plan 数）；能解析窗口且超窗标 `expired`；`--brief` 含 `open_expired`
 - 所有子命令只读，不修改文件。

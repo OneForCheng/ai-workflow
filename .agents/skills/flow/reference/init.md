@@ -10,8 +10,9 @@
 3. **创建目录与索引**：`docs/{features,plans,designs,standards,others}/README.md`（模板见下）
 4. **写入根 `AGENTS.md`**：按下方宪法模板，项目信息按实填写，**≤ 90 行**（含 Review/Compound 一句说明）
 4.5 **生成质量门契约（可选）**：按探测到的质量命令写 `docs/standards/quality-gates.md`（模板见下）；项目无任何检查命令则跳过，不编造
+4.6 **本地 flow-check 入口（推荐）**：宿主仓若未安装 / 未软链 `.agents`，每轮易把「须用全局 skill 路径」记成工程摩擦。按下方「本地入口约定」二选一落地（已存在则跳过）；并在 `AGENTS.md` 命令区保留一行可复制全局回退路径
 5. **存量迁移（如有）**：只输出「现有文档 → 建议目录」的对照表，由用户决定是否迁移；不自动移动
-6. **自检**：`node .agents/skills/flow/scripts/flow-check.mjs`
+6. **自检**：优先 `scripts/flow-check docs`（若已建入口）；否则 `node <全局 skill 路径>/flow/scripts/flow-check.mjs docs`
 
 ## 索引模板（五个目录各一份，列按类型微调）
 
@@ -92,13 +93,13 @@
 ## 质量门
 
 - 契约：`docs/standards/quality-gates.md`（`fast` 用于迭代，`full` 用于收尾与 CI）
-- 失败先归因：本轮引入 → 修；既有无关 → waiver；门禁本身错 → 改门禁
+- 失败先归因：本轮引入 → 修；既有基线红且与本轮无关 → waiver；可复现 flake / 缺本机工具 → 只记工程摩擦（不写 waiver）；门禁本身错 → 改门禁 + 机检建议
 - 无契约时按项目既有质量命令执行，并在首次 Go 时补契约
 
 ## 命令
 
 - `/flow` 自动判定状态；`/flow init` 初始化文档体系
-- 文档校验：`node .agents/skills/flow/scripts/flow-check.mjs docs`
+- 文档校验（优先本地入口）：`scripts/flow-check docs`；回退：`node <用户全局 skill>/flow/scripts/flow-check.mjs docs`
 - 运行状态校验：`… docs --state`
 - 信号摘要：`… docs --signals`；触发判断：`… docs --brief`
 - 覆盖视图：`… --map`；AC 矩阵：`… --trace`；门契约：`… --gates`；自测：`--fixtures`
@@ -192,6 +193,36 @@ init 阶段只约定位置，**不创建** `.flow/`。
 - `repos[].path` 必须是仓根（项目根相对路径）；`name` 唯一
 - `unmanaged` 只提示、不参与提交（如无 git 载体的 `docs/`）
 - 嵌套仓（根本身也是仓）以 `repos.json` 显式清单为准，不递归猜测
+
+## 本地入口约定（flow-check）
+
+宿主仓**二选一**（已存在则跳过）。把 `<GLOBAL_FLOW>` 换成本机全局 skill 目录，例如 `~/.agents/skills` 或 `npx skills` 安装后的 flow 目录：
+
+**方案 A — wrapper（推荐，不依赖软链）**
+
+```bash
+mkdir -p scripts
+cat > scripts/flow-check <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+GLOBAL_FLOW="${FLOW_SKILL_ROOT:-$HOME/.agents/skills/flow}"
+exec node "$GLOBAL_FLOW/scripts/flow-check.mjs" "$@"
+EOF
+chmod +x scripts/flow-check
+```
+
+用法：`scripts/flow-check docs`、`scripts/flow-check docs --signals`。
+
+**方案 B — `.agents` 软链**
+
+```bash
+ln -s "$HOME/.agents/skills" .agents
+# 或仅软链 flow：mkdir -p .agents/skills && ln -s "$HOME/.agents/skills/flow" .agents/skills/flow
+```
+
+用法：`node .agents/skills/flow/scripts/flow-check.mjs docs`。
+
+> 未落地入口时，Go 若只能用全局路径跑通，将该现象记为摩擦主题 `meta`（路径约定），**不要**当成工程门禁摩擦反复记账；优先按本节约定补入口。
 
 ## 注意
 

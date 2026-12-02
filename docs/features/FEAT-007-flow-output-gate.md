@@ -56,3 +56,4 @@ frozen: d60413740874
 
 - Plans：PLAN-20261127-flow-output-gate
 - Designs：DES-arch-flow-contracts、DES-arch-retro-signals
+- 后继 Feature：FEAT-008
