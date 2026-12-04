@@ -96,7 +96,7 @@ run 不等于「夜间跑」：它指**在授权信封内、不逐步等确认�
 1. **上下文包**：Task 卡 + 对应 AC + 相关 design 片段 + anchors；不继承上一任务的对话
 2. 在信封内实现
 3. 跑 `fast` 门禁；失败按 `reference/go.md` §2 归因；本轮引入最多修 2 次
-4. 门禁通过 → commit：`node .agents/skills/flow/scripts/flow-commit.mjs --type <type> --summary "<T3 英文动作>"`
+4. 门禁通过 → commit：`node "$FLOW_ROOT/scripts/flow-commit.mjs" --type <type> --summary "<T3 英文动作>"`（`$FLOW_ROOT` 见 `SKILL.md`「脚本路径」）
    - workspace 模式追加 `--repo <任务所属仓>`
    - message 形如 `[用户名] #卡号 type: …`；`type` 按任务主导性质取（默认 `feat`）
    - 脚本负责用户名 / 卡号推断与 `git add -A`；失败按退出码处理，不盲目重试
@@ -152,7 +152,7 @@ run 账本 front-matter：`run` / `plan` / `status` / `approved` / `auth` / `win
 
 - `state.json` 原子写（临时文件 + rename）；账本只追加
 - **续跑**：读 state → 当前账本 → 跳过 `done` / `parked` → 从第一个可执行任务继续；上下文从 Plan 重建，不从对话继承
-- 校验：`node .agents/skills/flow/scripts/flow-check.mjs docs --state`
+- 校验：`node "$FLOW_ROOT/scripts/flow-check.mjs" docs --state`
 
 ## 8. 晨报
 

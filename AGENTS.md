@@ -43,11 +43,14 @@
 
 ## 常用命令
 
+执行 `/flow` 时脚本相对**已加载的 flow skill 目录**（`$FLOW_ROOT`，即该 `SKILL.md` 所在目录）；下方 `.agents/skills/flow/…` 仅本仓源码布局示例。
+
 ```bash
 npx skills add . -l            # 列出可发现的 skill（不安装）
 # 若 npm 缓存属主异常报 EPERM：加 --cache /tmp/npm-cache
 npx skills add . -g -y         # 本地安装到全局（开发自测）
 npx skills update -g           # 更新已安装的全局 skill
+# 本仓开发自测（源码布局）；AI 跑 /flow 时用 $FLOW_ROOT/scripts/…
 node .agents/skills/flow/scripts/flow-check.mjs docs            # 结构校验
 node .agents/skills/flow/scripts/flow-check.mjs docs --strict   # 可判定 WARN 升级为 error（Plan / Feature 状态漂移）
 node .agents/skills/flow/scripts/flow-check.mjs docs --trace    # AC↔Task 矩阵校验
@@ -90,4 +93,4 @@ node .agents/skills/flow/scripts/flow-commit.mjs --check-message "[HuangCheng] #
 - `frozen`：Feature 全部 AC 完成时写需求块哈希，防止正文被就地改写
 - 每 5 轮或信号触发时 `/retro`：读 `--signals`，记录写 `docs/others/retro/`，只出建议
 - Review 默认 `checklist`；高风险路径命中即强制（清单见 flow/reference/review.md）；未命中且计数 ≤ 3（排除 `docs/`）时询问是否跳过（仅明确不需要才 skip）；> 3 强制；结束前必须做需求回溯；Compound 有洞察才写
-- 校验：`node .agents/skills/flow/scripts/flow-check.mjs`
+- 校验：`node "$FLOW_ROOT/scripts/flow-check.mjs"`（本仓示例：`node .agents/skills/flow/scripts/flow-check.mjs`）

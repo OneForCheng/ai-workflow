@@ -132,7 +132,7 @@ updated: 2026-01-14
 2. 执行项目质量命令，失败即修复重跑
 3. 回填 designs → standards（仅通用约定）→ features → others（按需）
 4. 同步索引；Plan 文末追加 `## 执行结果与偏差`（含 `工程摩擦（候选 Compound）` 与本轮改动文件列表）
-5. 自检；`node .agents/skills/flow/scripts/flow-check.mjs docs --trace`（矩阵）、`--map`（anchors 覆盖）、`--fixtures`（脚本自测）
+5. 自检；`node "$FLOW_ROOT/scripts/flow-check.mjs" docs --trace`（矩阵）、`--map`（anchors 覆盖）、`--fixtures`（脚本自测）
 6. **不输出 G2** → 进入 Review
 
 ## Review 模式（默认 checklist·轻量）
@@ -162,10 +162,21 @@ updated: 2026-01-14
 **加载 `reference/summary.md`。** G2 各段输出后执行：
 
 1. **优先复用** Plan §8 `变更总结`（Go 已写）；仅在缺失、Review 有 P1 修复或文件集不一致时，按实际改动重新生成英文单行；不照抄 P2 方案
-2. 用 `node .agents/skills/flow/scripts/flow-commit.mjs --dry-run` 得到 `[用户名] #卡号 type: 摘要` 候选，按模板输出「变更总结」并**询问是否 commit**；用户名 / 卡号只能来自脚本输出，禁止旁证推断
+2. 用 `node "$FLOW_ROOT/scripts/flow-commit.mjs" --dry-run` 得到 `[用户名] #卡号 type: 摘要` 候选，按模板输出「变更总结」并**询问是否 commit**；用户名 / 卡号只能来自脚本输出，禁止旁证推断
 3. **多仓先解析成员仓**（`--repo` > cwd 仓 > `.flow/repos.json` > 深度 1）；>1 脏仓必须由用户选 `--all-repos` 或 `--repo`，否则脚本 exit 5
 4. 用户明确确认后去掉 `--dry-run` 执行提交；未确认不提交，工作区保持原样
 5. run 模式只在晨报给整轮候选，不追问、不追加提交；其逐任务 commit 由授权信封放行
+
+## 脚本路径（相对本 skill）
+
+执行本 skill 时，**`FLOW_ROOT` = 本 `SKILL.md` 所在目录**（项目内、全局安装或源码仓均可）。校验与提交一律由此推断，不必依赖宿主仓是否有 `.agents` 软链：
+
+```bash
+node "$FLOW_ROOT/scripts/flow-check.mjs" …
+node "$FLOW_ROOT/scripts/flow-commit.mjs" …
+```
+
+下文与 `reference/` 若仍写 `node .agents/skills/flow/scripts/…`，仅作本仓布局示例；执行时替换为 `$FLOW_ROOT/scripts/…`。
 
 ## 全局硬规则
 

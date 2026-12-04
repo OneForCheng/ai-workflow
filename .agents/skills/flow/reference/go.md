@@ -45,10 +45,10 @@
 - 命令失败但与本轮改动无关的假失败 / 全局门槛误伤（如单文件测试撞全仓覆盖率）——若同时属「既有基线红」则 waiver +（可选）摩擦
 - 为继续验收而降级命令（关 coverage、跳过某步、改用非官方脚本）
 - `AGENTS.md` / 脚本缺少「局部验证」入口，导致只能跑全量或只能手写 vitest 参数
-- 仅「须用全局 skill / 无 `.agents` 软链」的路径问题：优先按 `init.md` 补本地入口；若仍记账，主题为 `meta`，勿反复当成工程门禁摩擦
 - 同一摩擦在本轮被踩第二次
 
 > 记账 ≠ 本轮必须修工具链；是否落机检建议 / AGENTS / standard / 流程改进由 Compound 判定。
+> `flow-check` / `flow-commit` 用 `$FLOW_ROOT/scripts/…`（见 `SKILL.md`「脚本路径」），相对本 skill 推断即可。
 >
 > **条目写法（供 `--signals` 统计）**：每条摩擦用单行 `｜` 分隔。`落点` **必填**：有代码落点写 `落点：<文件 / 脚本>`；无代码落点写 `落点：流程改进`。可选补 `修复命令：<可复制命令 / 仅记录>` 与 `复检时点：<下轮 / 日期 / 触发条件>`。无法命令化时写「仅记录」。字段写 `无` 时不要再列条目（会被忽略）。禁止用**顶层 `-` 行**写摩擦条目（会被当成下一个字段，整条不被识别）；子字段拆成缩进行会被并入上一条（可解析但不推荐）。
 
@@ -79,7 +79,7 @@
 - `status` → `done`（部分完成则保持 `active` 并说明）
 - 勾选验收标准，补「验收结果」
 - 补全关联 Plans / Designs / 前置 Feature
-- **冻结**：完成时执行 `node .agents/skills/flow/scripts/flow-check.mjs docs --freeze FEAT-00x`，把返回的 `frozen: <hash>` 写入 front-matter；此后正文不得再改（`status` / 关联 / 验收结果除外）
+- **冻结**：完成时执行 `node "$FLOW_ROOT/scripts/flow-check.mjs" docs --freeze FEAT-00x`（`$FLOW_ROOT` 见 `SKILL.md`「脚本路径」），把返回的 `frozen: <hash>` 写入 front-matter；此后正文不得再改（`status` / 关联 / 验收结果除外）
 - 部分完成（仍 `active`）不写 `frozen`，待全部 AC 完成后再冻结
 
 **旧 Feature（仅 status 与关联可动，正文冻结）**：
@@ -110,14 +110,14 @@
 
 - [ ] 索引与文件一致（无孤儿条目、无未登记文件）
 - [ ] Plan §6 的回填项全部完成
-- [ ] `node .agents/skills/flow/scripts/flow-check.mjs docs --trace` 通过（AC 全覆盖）
+- [ ] `node "$FLOW_ROOT/scripts/flow-check.mjs" docs --trace` 通过（AC 全覆盖）
 - [ ] 本轮新增/变更的 design 的 `anchors` 命中真实文件；`--map` 无本轮新增模块「未覆盖」
 - [ ] 已确认的旧 Feature 正文未被改写（只有 `status` 与关联行变化）
 - [ ] **Plan `status` → `done`**（未完成 / 多轮进行中则保持 `active`，并在 §8 写清遗留；§8 已写却仍是 `draft`/`active` 会被 `flow-check` 报 WARN，`--strict` 下为 error）
 - [ ] 完成态 Feature 已写 `frozen`，且哈希匹配
 - [ ] `designs` / `standards` 中无历史、日期注释、理由残留
 - [ ] 未读历史 Plan 正文，未全量扫描 `docs/`
-- [ ] 可选：`node .agents/skills/flow/scripts/flow-check.mjs docs`
+- [ ] 可选：`node "$FLOW_ROOT/scripts/flow-check.mjs" docs`
 
 ### 7. 移交 Review
 

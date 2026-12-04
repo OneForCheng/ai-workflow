@@ -152,4 +152,4 @@ disable-model-invocation: true
 - [ ] 未把变更历史写入 designs/standards；未在可机检时新建重复 prose standard
 - [ ] 未自动安装 skill
 - [ ] 变更总结已基于事实输出（优先 Plan §8，失效时按实际 diff）；未在用户确认前提交
-- [ ] 可选：`node .agents/skills/flow/scripts/flow-check.mjs docs`
+- [ ] 可选：`node "$FLOW_ROOT/scripts/flow-check.mjs" docs`

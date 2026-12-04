@@ -9,13 +9,15 @@
 G2 各段输出后、生成变更总结前运行：
 
 ```bash
-node .agents/skills/flow/scripts/flow-check.mjs docs --strict
+node "$FLOW_ROOT/scripts/flow-check.mjs" docs --strict
 ```
+
+（`$FLOW_ROOT` = 本 flow skill 的 `SKILL.md` 所在目录，见 `SKILL.md`「脚本路径」。）
 
 - exit 0 → 继续；非 0 → **G2 未通过**。
 - 按 ERROR 修复（Plan §8/status、Feature AC/status/frozen 漂移等）。
 - 历史遗留且不在本轮范围：经用户确认后写入 Plan §8 `waiver`（`flow-check --strict | 原因=历史遗留 | 复检时点=…`），否则不得继续。
-- 脚本不可用（目标项目未安装该脚本）：跳过并说明，不阻塞收尾。
+- 脚本不可用（未能从已加载 skill 解析出 `scripts/flow-check.mjs`）：跳过并说明，不阻塞收尾。
 
 ## 1. 适用范围
 
@@ -75,13 +77,13 @@ node .agents/skills/flow/scripts/flow-check.mjs docs --strict
 优先用 dry-run 让脚本推断用户名与卡号，避免手工算错：
 
 ```bash
-node .agents/skills/flow/scripts/flow-commit.mjs \
+node "$FLOW_ROOT/scripts/flow-commit.mjs" \
   --dry-run --type <type> --summary "<en one-liner>"
 
 # 工作区多仓
-node .agents/skills/flow/scripts/flow-commit.mjs \
+node "$FLOW_ROOT/scripts/flow-commit.mjs" \
   --dry-run --repo backend --type <type> --summary "<en one-liner>"
-node .agents/skills/flow/scripts/flow-commit.mjs \
+node "$FLOW_ROOT/scripts/flow-commit.mjs" \
   --dry-run --all-repos --type <type> --summary "<en one-liner>"
 ```
 
@@ -90,7 +92,7 @@ node .agents/skills/flow/scripts/flow-commit.mjs \
 已有候选 message 时，先校验而不是自己拼：
 
 ```bash
-node .agents/skills/flow/scripts/flow-commit.mjs \
+node "$FLOW_ROOT/scripts/flow-commit.mjs" \
   --check-message "[用户名] #卡号 type: <en one-liner>"
 ```
 
@@ -119,7 +121,7 @@ node .agents/skills/flow/scripts/flow-commit.mjs \
 2. 执行（去掉 `--dry-run`）：
 
    ```bash
-   node .agents/skills/flow/scripts/flow-commit.mjs \
+   node "$FLOW_ROOT/scripts/flow-commit.mjs" \
      --type <type> --summary "<en one-liner>" [--user …] [--card …]
    ```
 
