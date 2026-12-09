@@ -32,7 +32,7 @@ disable-model-invocation: true
 | 目录 | 性质 | 写规则 | 命名 |
 |------|------|--------|------|
 | `docs/features` | 事实·需求 | 新需求**追加**（新 ID）；已确认的正文**冻结**，仅 `status`/关联可变更 | `FEAT-001-order-refund.md` |
-| `docs/plans` | 过程 | **追加**（一轮一文件，冻结不回改） | `PLAN-20260114-order-refund.md` |
+| `docs/plans` | 过程 | **追加**（一轮一文件，冻结不回改；执行期仅 §4.1/§5 状态列例外，见 [plan.md](reference/plan.md) 骨架注释） | `PLAN-20260114-order-refund.md` |
 | `docs/designs` | 事实·镜像 | **变更**（只留最终态） | `db/order.md`、`api/order-api.md` |
 | `docs/standards` | 事实·约束 | **变更**（只留最终态） | `api.md`、`database.md` |
 | `docs/others` | 记录 | 默认**追加** | `adr/ADR-001-*.md`、`releases/v1.2.0.md` |
