@@ -103,11 +103,11 @@
 
 ### 4. 同步索引
 
-每个被新增/改动文档所在的目录，更新其 `README.md` 对应行的 `status` / `updated` / `文件`。
+运行 `node "$FLOW_ROOT/scripts/flow-doc.mjs" sync-index --write`，从 front-matter 生成 / 更新五目录 `README.md` 索引（默认预览，`--write` 才写）；脚本不可用时再手工更新 `status` / `updated` / `文件`。
 
 ### 5. 追加 Plan 偏差段
 
-在 Plan 文件**末尾追加**（不回改上文；模板见文末「Plan §8 模板」）。
+在 Plan 文件**末尾追加**（不回改上文；模板见文末「Plan §8 模板」）。先运行 `node "$FLOW_ROOT/scripts/flow-doc.mjs" plan-facts`，把输出的「本轮改动文件」与「Review 计数」写入 §8；其余字段（完成 / 门禁 / waiver / 摩擦）按本轮事实填写。`plan-facts` 复用 `flow-commit` 的仓库解析，支持 repo / workspace。
 
 ### 6. 自检（Go 出口，非 G2）
 
@@ -127,7 +127,7 @@
 
 自检通过后：
 
-1. 对话简短确认：「Go 完成，进入 Review」；先按 `review.md` 判定**高风险路径**（命中即强制 checklist），未命中再看 Review 计数（≤ 3 询问，> 3 强制）
+1. 对话简短确认：「Go 完成，进入 Review」；按 `review.md` 判定**高风险路径**（命中即强制 checklist）；未命中默认直接 checklist（不询问；用户主动明确不需要才可 skip）
 2. **加载 `reference/review.md`** 并执行
 3. **禁止**在此输出完整 G2 回溯表（G2 在 Compound 结束时输出，且**一律含需求回溯**）
 

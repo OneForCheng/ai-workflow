@@ -65,11 +65,11 @@
 
 `Features → Plans(追加) → 代码 → Designs/Standards/Features(回填) → Review（默认 checklist） → Compound(系统进化) → 需求回溯 → 下一轮`
 
-- 小改可用 `/flow quick`（复用 Feature、一次确认）；无人值守可用 `/flow run`（需 `approved`）
+- 小改符合 quick 判定时 `/flow` 默认进入 quick（复用 Feature、一次确认；用户可改 standard）；无人值守可用 `/flow run`（需 `approved`）
 - 每 5 轮或信号触发时跑 `/retro`（记录在 `docs/others/retro/`，只出建议）
-- Review 默认 `checklist`；高风险路径强制；未命中且计数 ≤ 3 时询问是否跳过（仅明确不需要才 skip）；> 3 强制
+- Review 默认 `checklist`；高风险路径强制、不可 skip；不再询问是否跳过（用户主动明确不需要才可 skip）；Review 计数仅作报告 / retro 指标
 - 无论简繁，结束前必须做需求回溯（对照验收确认改动符合需求）
-- Compound：有洞察才写（先资格门再五问）；机检建议 / skill 草稿只出在对话，写入或安装须用户同意
+- Compound：有洞察才写（先资格门再五问）；A 档自动采纳（含 AGENTS / standard 增量）、B 档合并一次确认、C 档只记录；skill 安装 / 新依赖等仍须确认
 
 ## 读写契约（省 token 的硬约束）
 
@@ -104,6 +104,7 @@
 - 运行状态校验：`… docs --state`
 - 信号摘要：`… docs --signals`；触发判断：`… docs --brief`
 - 覆盖视图：`… --map`；AC 矩阵：`… --trace`；门契约：`… --gates`；自测：`--fixtures`
+- 文档辅助：`node <本 flow skill 目录>/scripts/flow-doc.mjs sync-index [--write]` / `plan-facts`；提交：`…/flow-commit.mjs`
 - 质量命令：`<typecheck / format / lint / test 实际命令>`
 
 ## 按需加载

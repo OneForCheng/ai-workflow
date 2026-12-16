@@ -4,8 +4,8 @@ description: >-
   Document-driven closed-loop workflow (Plan / Go / Review / Compound):
   feature specs → append-only plans → code → mutate designs/standards to final
   state while confirmed features stay frozen; default lightweight checklist
-  review (ask to skip only when Review count ≤3, excluding docs/) and
-  system-evolution compounding. Use when the user invokes /flow or wants
+  review (no skip prompt), tiered Compound adoption, and session-scoped commit
+  authorization. Use when the user invokes /flow or wants
   document-centric delivery with docs/ as the AI context and constraint system.
 disable-model-invocation: true
 ---
@@ -19,9 +19,9 @@ disable-model-invocation: true
 | 命令 | 职责 |
 |------|------|
 | `/hld` | 上游：高阶方案评审，不改代码 |
-| **`/flow`** | **文档驱动闭环**：Plan → Go → Review → Compound → 需求回溯 → 变更总结 / 可选提交 |
+| **`/flow`** | **文档驱动闭环**：Plan → Go → Review → Compound → 需求回溯 → 变更总结 / 按会话授权提交 |
 | **`/flow run`** | **无人值守执行**：已批准的 Plan 在授权信封内跑完（见 `reference/run.md`） |
-| **`/flow quick`** | **小改动最小闭环**：复用 Feature、一次确认、3 轮内完成（见 `reference/quick.md`） |
+| **`/flow quick`** | **小改动最小闭环**：复用 Feature、一次确认、3 轮内完成；小改满足条件时 `/flow` 可默认进入（见 `reference/quick.md`） |
 | `/rdd` `/do` | 轻量实现流：不维护 `docs/` 体系 |
 | `/init` | 生成项目 AI 上下文（`AGENTS.md` 等）；可配合 `/flow` 的 docs/standards |
 
@@ -44,7 +44,7 @@ disable-model-invocation: true
 ```
 起点 Features(读) → [追加]Plans → 代码 + 必要测试 → [变更]Designs/Standards/Features
                          → Review（默认 checklist；高风险路径强制） → Compound(有洞察才写) → G2 需求回溯
-                         → 变更总结（commit 候选 + 询问提交）
+                         → 变更总结（commit 候选 + 会话授权提交）
                                                                                                                   │
                                                               ┌──────── 下一轮从更新后的事实出发 ─────────────┘
 ```
@@ -57,17 +57,17 @@ disable-model-invocation: true
 |------|------|----------|
 | **G0** | Plan·P1 结束 | 需求理解已确认（若主张旧 Feature 有问题，须在此点明具体问题）；零待确认项且来源结构完整时可直接进 P2。此前禁止写 `docs/` 与改代码 |
 | **G1** | Plan·P2 结束 | 用户回复「确认方案，开始实现」；此前禁止任何代码改动 |
-| **G1.5** | Review | checklist 已输出；P1 须先修复或征得用户接受后再进 Compound。未命中高风险路径且用户明确不需要 Review 时，`skip` 直接通过 |
-| **G2** | Compound 结束 | 质量检查已通过 + **`flow-check docs --strict` 0 ERROR（或用户 waiver）** + 索引同步 + Compound 已处理（或声明无洞察）+ **需求回溯表已输出**（无论改动简繁，一律对照验收/需求确认符合性）+ **变更总结已输出并询问提交**（run 在晨报输出候选） |
+| **G1.5** | Review | 默认 checklist 已输出；P1 须先修复或征得用户接受后再进 Compound；未命中高风险路径且用户主动明确不需要 Review 时 `skip` 直接通过 |
+| **G2** | Compound 结束 | 质量检查已通过 + **`flow-check docs --strict` 0 ERROR（或用户 waiver）** + 索引同步 + Compound 已处理（或声明无洞察）+ **需求回溯表已输出**（无论改动简繁，一律对照验收/需求确认符合性）+ **变更总结已输出并按会话授权提交 / 询问**（run 在晨报输出候选） |
 
-## 小改动可询问跳过 Review
+## Review 默认 checklist（不再询问）
 
-Go 结束后**先看高风险路径**（清单见 `reference/review.md`）：命中即强制 checklist、不询问。未命中再按 **Review 计数**决定（口径与判定见 `reference/review.md`）：
+Go 结束后看高风险路径（清单见 `reference/review.md`）：
 
-- **计数口径**：本轮改动文件中**排除** `docs/` 下全部文件（含各目录索引）后的数量
-- **Review 计数 > 3** → 直接执行 checklist（不问）
-- **Review 计数 ≤ 3** → 先询问是否跳过；仅当用户**明确表示不需要 Review** 才 `skip`，否则默认 checklist
-- Plan §7 仅记录期望意图，**不改变**上述判定分支
+- **命中高风险** → 直接 checklist，不可 skip
+- **未命中高风险** → 默认直接 checklist，不再询问；用户主动明确表示不需要 Review 时可 `skip`
+- **Review 计数**：本轮改动文件中排除 `docs/` 下全部文件（含各目录索引）后的数量，仅作报告 / retro 指标，**不再参与询问或 skip 判定**
+- Plan §7 仍只记录期望意图，不改变上述判定
 
 ## front-matter（必填字段）
 
@@ -115,7 +115,7 @@ updated: 2026-01-14
    - `paused` → 问恢复 / 放弃；恢复加载 `reference/run.md`
    - `done` 且 `next: review` → 直接进入 **Review**（G1.5 → Compound → G2）
 3. `docs/plans/README.md` 中存在 `status: draft|active` 的 Plan → 询问是否续做 → 进入 **Go**（续做后仍走 Review → Compound → G2）；若已有 `approved`，任务 ≥5 或预计 >1 小时时建议 `/flow run`（只建议，不自动进入）
-4. 其余 → 索取需求（描述 / Feature ID / 文件 / 工单） → 进入 **Plan·P1**
+4. 其余 → 索取需求（描述 / Feature ID / 文件 / 工单） → 在 Plan·P1 最小读取后先按 `reference/quick.md` 判档：符合 quick 条件且用户未显式要求 standard → 加载 `reference/quick.md` 按其一次确认执行；否则进入标准 **Plan·P1**
 
 ## Plan 模式（两阶段：需求确认 → 方案设计，零代码改动）
 
@@ -137,23 +137,23 @@ updated: 2026-01-14
 
 ## Review 模式（默认 checklist·轻量）
 
-**加载 `reference/review.md`。** 先按风险、再按计数判定：
+**加载 `reference/review.md`。**
 
-1. **命中高风险路径**（清单见 `reference/review.md`）→ 直接 checklist，不询问
-2. 未命中 → 计算 Review 计数（排除 `docs/` 与索引）
-3. **计数 > 3** → 直接 checklist；**计数 ≤ 3** → 先询问，仅明确不需要才 `skip`
+1. **命中高风险路径**（清单见 `reference/review.md`）→ 直接 checklist，不询问、不可 skip
+2. 未命中高风险 → 默认直接 checklist，不询问；用户主动明确不需要 Review 时可 `skip`
+3. **Review 计数**（排除 `docs/` 与索引）仅作报告 / retro 指标，不再决定询问或 skip（口径见 `reference/review.md`）
 4. 执行 checklist 时：固定 ≤4 条视角单轮输出；P1 须处理后再进 Compound
-5. Plan §7 可写 `checklist`/`skip`，但**仅表达意图**，最终以本条 1–3 为准（详见 `reference/review.md`）
+5. Plan §7 可写 `checklist`/`skip`，但**仅表达意图**，最终以本条 1–2 为准（详见 `reference/review.md`）
 
 ## Compound 模式（系统进化）
 
 **加载 `reference/compound.md`。**
 
 - **先扫** Go §8 `工程摩擦（候选 Compound）` / `验证` / `遗留`：有记账则不得判「无洞察」
-- **先资格门**（counterfactual / 可恢复 / 负例），再五问；机检（测/lint）**仅建议**，写入须用户同意；standard 与 Go §3.2 三条件对齐且机检优先于 prose
+- **先资格门**（counterfactual / 可恢复 / 负例），再五问；按 `compound.md` 三档：A 自动采纳（含 AGENTS / standard 增量、已有工具内测试/lint 修补）、B 合并一次确认、C 只记录；skill 安装 / 新依赖等仍须确认；standard 与 Go §3.2 三条件对齐且机检优先于 prose
 - G2 前**必跑** `flow-check --signals --brief`（脚本可用时）：`due: yes` 时在收尾输出一行「已积累 N 轮 / 信号触发，可运行 `/retro`」；**只提示，不自动加载、不阻塞收尾**；脚本不可用则跳过并说明
 - 无洞察 → 一行声明后输出 **G2** 需求回溯
-- 有洞察 → 按落点优先级**罗列建议**（机检 / skill 等默认仅对话）；除 Plan 追加外，写入须用户同意 → **G2**
+- 有洞察 → 按落点优先级归入 A / B / C：A 直接落并在 G2 / Plan 可见，B 合并一次确认，C 写 Plan 遗留；skill 草稿仍只对话 → **G2**
 
 > **G2 需求回溯一律执行**：无论改动多简单，都必须对照 Plan/Feature 验收标准输出回溯表，确认改动符合已确认需求。
 
@@ -162,18 +162,19 @@ updated: 2026-01-14
 **加载 `reference/summary.md`。** G2 各段输出后执行：
 
 1. **优先复用** Plan §8 `变更总结`（Go 已写）；仅在缺失、Review 有 P1 修复或文件集不一致时，按实际改动重新生成英文单行；不照抄 P2 方案
-2. 用 `node "$FLOW_ROOT/scripts/flow-commit.mjs" --dry-run` 得到 `[用户名] #卡号 type: 摘要` 候选，按模板输出「变更总结」并**询问是否 commit**；用户名 / 卡号只能来自脚本输出，禁止旁证推断
+2. 用 `node "$FLOW_ROOT/scripts/flow-commit.mjs" --dry-run` 得到 `[用户名] #卡号 type: 摘要` 候选，按模板输出「变更总结」；首次或授权失效时**询问是否 commit**，有效会话授权内直接提交；用户名 / 卡号只能来自脚本输出，禁止旁证推断
 3. **多仓先解析成员仓**（`--repo` > cwd 仓 > `.flow/repos.json` > 深度 1）；>1 脏仓必须由用户选 `--all-repos` 或 `--repo`，否则脚本 exit 5
-4. 用户明确确认后去掉 `--dry-run` 执行提交；未确认不提交，工作区保持原样
+4. 首次 / 授权失效时用户明确确认后去掉 `--dry-run` 执行提交；有效会话授权内直接执行；未授权不提交，工作区保持原样
 5. run 模式只在晨报给整轮候选，不追问、不追加提交；其逐任务 commit 由授权信封放行
 
 ## 脚本路径（相对本 skill）
 
-执行本 skill 时，**`FLOW_ROOT` = 本 `SKILL.md` 所在目录**（项目内、全局安装或源码仓均可）。校验与提交一律由此推断，不必依赖宿主仓是否有 `.agents` 软链：
+执行本 skill 时，**`FLOW_ROOT` = 本 `SKILL.md` 所在目录**（项目内、全局安装或源码仓均可）。校验、文档辅助与提交一律由此推断，不必依赖宿主仓是否有 `.agents` 软链：
 
 ```bash
 node "$FLOW_ROOT/scripts/flow-check.mjs" …
 node "$FLOW_ROOT/scripts/flow-commit.mjs" …
+node "$FLOW_ROOT/scripts/flow-doc.mjs" …
 ```
 
 下文与 `reference/` 若仍写 `node .agents/skills/flow/scripts/…`，仅作本仓布局示例；执行时替换为 `$FLOW_ROOT/scripts/…`。
@@ -186,8 +187,8 @@ node "$FLOW_ROOT/scripts/flow-commit.mjs" …
 3. **事实归属唯一**：表结构→`designs/db`，接口→`designs/api`，通用约定→`standards`，决策理由→`others/adr`
 4. **代码与测试是最终事实**：与 Designs 不一致时，以代码为准并立即回填 Designs
 5. **最小变更**：只改 Plan 声明的范围；扩大范围先征得同意并追加到偏差段
-6. **Review 默认 checklist、Compound 禁止空转**：高风险路径命中即强制 checklist；仅未命中且计数 ≤ 3、用户明确不需要时才可 skip；无洞察时不得为凑流程改 `docs/` 或 `AGENTS.md`；**但** Go 已记账的工程摩擦 / 验证绕过 **必须**进入 Compound（至少 Plan「流程改进」，常建议 AGENTS 补丁）——只写流程改进不算空转，也不得写成「无系统级沉淀」
-7. **Skill / 机检建议不落库（默认可）**：skill 草稿与测试/lint 机检建议默认只出现在对话（及 Plan「流程改进」）；写入仓库或安装 skill 须用户明确同意
+6. **Review 默认 checklist、Compound 禁止空转**：高风险路径命中即强制 checklist；未命中高风险且用户主动明确不需要时才可 skip；无洞察时不得为凑流程改 `docs/` 或 `AGENTS.md`；**但** Go 已记账的工程摩擦 / 验证绕过 **必须**进入 Compound（至少 Plan「流程改进」，常建议 AGENTS 补丁）——只写流程改进不算空转，也不得写成「无系统级沉淀」
+7. **Compound 分级落库**：按 `compound.md` A / B / C 三档；A 档（含 AGENTS / standard 增量、已有工具内测试/lint 修补）自动采纳；B 档合并一次确认；skill 草稿 / 安装、新依赖等仍须用户明确同意；A 的采纳与后续校验须在 G2 / Plan 可见
 8. **需求回溯不可跳过**：G2 必须输出对照验收/需求的回溯表
 9. 语言与用户一致；本工作流产出的 docs 是正式产物，但不额外生成总结/报告类文件（回溯表与变更总结在对话输出即可）
-10. **变更总结基于事实，提交必须经用户确认**：优先复用 Plan §8，缺失或失效时才按实际 diff 生成；禁止照抄 P2 方案；多仓不静默批量提交；禁止未确认执行 `flow-commit`（run 的逐任务提交由授权信封放行）；禁止 push / merge / 改历史
+10. **变更总结基于事实，提交按会话授权**：优先复用 Plan §8，缺失或失效时才按实际 diff 生成；禁止照抄 P2 方案；首次提交或授权失效须用户确认；同会话同仓同 user/card 的授权内直接提交，不落盘、不跨会话，撤销或身份 / 仓库变化时重新询问；多仓不静默批量提交；禁止未授权执行 `flow-commit`（run 的逐任务提交由授权信封放行）；禁止 push / merge / 改历史

@@ -20,13 +20,15 @@
       init.md                # 接入文档体系（脚手架 + 宪法模板）
       plan.md                # Plan 模式（需求确认 → 方案设计）
       go.md                  # Go 模式（实现 + 回填事实文档）
-      review.md              # 轻量 checklist（高风险路径强制；未命中且计数 ≤3 可询问跳过）
+      review.md              # 轻量 checklist（高风险强制；未命中默认 checklist，不再询问跳过）
       run.md                 # 无人值守执行（信封 / 决策窗口 / 账本 / park / 晨报 / dry-run）
       quick.md               # 小改动最小闭环（复用 Feature / 一次确认 / 3 轮）
       compound.md            # 系统进化（含对话内 skill 草稿）
-      summary.md             # 收尾：变更总结 + 询问提交（standard / quick / run）
+      summary.md             # 收尾：变更总结 + 会话授权提交（standard / quick / run）
     scripts/flow-check.mjs   # 可选的文档一致性校验（结构 / --strict / --map / --trace / --gates / --fixtures）
     scripts/flow-commit.mjs  # 收尾提交助手（--dry-run / --repo / --all-repos / --check-message / --self-test）
+    scripts/flow-repos.mjs   # 仓库 / 工作区解析共享模块（flow-commit / flow-doc 复用）
+    scripts/flow-doc.mjs     # 文档辅助（sync-index / plan-facts / --self-test）
     scripts/fixtures/        # checker 自测样本（改脚本必跑）
 ```
 
@@ -66,12 +68,15 @@ node .agents/skills/flow/scripts/flow-commit.mjs --dry-run --type feat --summary
 node .agents/skills/flow/scripts/flow-commit.mjs --repo backend --type feat --summary "add x"  # 指定仓
 node .agents/skills/flow/scripts/flow-commit.mjs --all-repos --type feat --summary "add x"  # 全部仓
 node .agents/skills/flow/scripts/flow-commit.mjs --check-message "[HuangCheng] #N/A feat: add x"  # 校验署名
+node .agents/skills/flow/scripts/flow-doc.mjs sync-index --write  # 从 front-matter 同步五目录索引
+node .agents/skills/flow/scripts/flow-doc.mjs plan-facts          # 输出 Plan §8 改动文件 + Review 计数
+node .agents/skills/flow/scripts/flow-doc.mjs --self-test         # 文档辅助自测（临时仓库 / 索引样本）
 ```
 
 ## 约束
 
 - 本仓库无构建步骤、无脚本依赖：skill 内容以纯 Markdown 提示词为主；脚本均为零依赖 Node ESM
-- `flow-check` 各子命令**只读**，修改后必须跑 `--fixtures`；`flow-commit` 在交互收尾中仅在用户确认后写仓库，run 的逐任务提交由授权信封放行；多仓以 `.flow/repos.json` 或深度 1 探测为准；修改后必须跑 `--self-test`
+- `flow-check` 各子命令**只读**，修改后必须跑 `--fixtures`；`flow-commit` 在会话提交授权内写仓库（首次 / 授权失效须用户确认），run 的逐任务提交由授权信封放行；`flow-doc` 仅 `sync-index --write` 写索引（默认预览），`plan-facts` 只读；多仓解析由 `flow-repos.mjs` 与 `flow-commit` 共享（`.flow/repos.json` / 深度 1）；修改 `flow-commit` / `flow-doc` 后必须跑 `--self-test`
 - 不提交 `node_modules`、`.DS_Store`、编辑器私有配置（见 `.gitignore`）
 - 修改 skill 后需确认 `npx skills add . -l` 仍能正确发现，且 `reference/`、`scripts/` 随目录一并安装到目标项目
 
@@ -87,10 +92,11 @@ node .agents/skills/flow/scripts/flow-commit.mjs --check-message "[HuangCheng] #
 | `docs/standards` | 事实·约束 | **变更**，只留最终态 |
 | `docs/others` | 记录 | 默认**追加** |
 
-- 闭环：`Features → Plans → 代码/skill → Designs/Standards/Features → Review → Compound → 需求回溯 → 变更总结/可选提交`
+- 闭环：`Features → Plans → 代码/skill → Designs/Standards/Features → Review → Compound → 需求回溯 → 变更总结/按会话授权提交`
 - 定位文档：先读该目录 `README.md` 索引，按 `scope` / `anchors` 只打开命中的 1–2 篇；禁止全量扫描 `docs/`
 - `anchors`：design/standard 声明代码落点（项目根相对路径或 glob），`--map` 输出覆盖视图
 - `frozen`：Feature 全部 AC 完成时写需求块哈希，防止正文被就地改写
 - 每 5 轮或信号触发时 `/retro`：读 `--signals`，记录写 `docs/others/retro/`，只出建议
-- Review 默认 `checklist`；高风险路径命中即强制（清单见 flow/reference/review.md）；未命中且计数 ≤ 3（排除 `docs/`）时询问是否跳过（仅明确不需要才 skip）；> 3 强制；结束前必须做需求回溯；Compound 有洞察才写
+- Review 默认 `checklist`；高风险路径命中即强制且不可 skip（清单见 flow/reference/review.md）；未命中默认直接 checklist、不再询问（用户主动明确不需要才可 skip）；Review 计数仅作报告 / retro 指标；结束前必须做需求回溯；Compound 有洞察才写，按 A/B/C 三档（A 自动采纳、B 合并一次确认、C 只记录）
+- 小改符合 quick 判定时 `/flow` 默认进入 quick 一次确认（用户可改 standard）；提交按会话授权，同会话同仓同 user/card 可复用首次确认
 - 校验：`node "$FLOW_ROOT/scripts/flow-check.mjs"`（本仓示例：`node .agents/skills/flow/scripts/flow-check.mjs`）

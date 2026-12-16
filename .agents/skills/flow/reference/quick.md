@@ -1,6 +1,6 @@
 # quick 档（小改动最小闭环）
 
-入口：`/flow quick <需求>`。目标：**3 轮内完成**（确认 → 实现 + checklist → 收尾），只落 1 个 Plan + 1 条索引。
+入口：`/flow quick <需求>`；`/flow` 对符合 §1 判定的小改也可默认进入（一次确认中标明档位；用户说「走 standard」即改档）。目标：**3 轮内完成**（确认 → 实现 + checklist → 收尾），只落 1 个 Plan + 1 条索引。
 
 quick 压缩的是**Feature 与确认轮次**，不是审查与质量门。
 
@@ -70,8 +70,8 @@ quick 压缩的是**Feature 与确认轮次**，不是审查与质量门。
 ## 5. 执行（3 轮内）
 
 1. **确认**：用户回复确认
-2. **落档 + 实现**：写 `PLAN-<YYYYMMDD>-<slug>.md`（`tier: quick`，必要章节：§1–§5 + §8，不硬压页数）+ 索引 → 实现 → 跑 `fast` 门禁
-3. **收尾**：回填事实（仅当事实变化）→ Plan §8 精简（含 `变更总结` + type）→ **Plan `status` → `done`**（未完成则保持 `active` 并在 §8 注明遗留）→ Review checklist → Compound（有摩擦才写）→ G2 一行回溯 → **变更总结 + 询问提交**（见 `reference/summary.md`）
+2. **落档 + 实现**：写 `PLAN-<YYYYMMDD>-<slug>.md`（`tier: quick`，必要章节：§1–§5 + §8，不硬压页数）+ 索引（`flow-doc sync-index --write`）→ 实现 → 跑 `fast` 门禁
+3. **收尾**：回填事实（仅当事实变化）→ `flow-doc plan-facts` 生成 Plan §8 改动文件 / Review 计数 → Plan §8 精简（含 `变更总结` + type）→ **Plan `status` → `done`**（未完成则保持 `active` 并在 §8 注明遗留）→ Review checklist → Compound（有洞察才按 A/B/C）→ G2 一行回溯 → **变更总结 + 按会话授权提交**（见 `reference/summary.md`）
 
 Plan 至少包含：需求一句话 / 改动清单 / 验证 / 回填项（可无）/ 风险。矩阵与 AC 覆盖可省略；§8 由 Go 收尾追加。
 

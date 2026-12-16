@@ -4,6 +4,7 @@
 
 - **P1 需求确认**：只读 + 对话，**零写入**（不写 `docs/`、不改代码），止于 **G0**
 - **P2 方案设计**：需求确认后落档 Plan，**默认新建 Feature**，止于 **G1**
+- **档位判定**：未显式指定档位时，取得需求并完成 P1 最小读取后先按 `reference/quick.md` 判档；符合 quick 条件且用户未显式要求 standard → 转入 quick 一次确认，不再继续标准 P1/P2
 
 > **Feature 冻结原则**：用户已确认无问题的 Feature，**不在原有基础上更新**（不改正文、不勾验收、不追加范围）。本轮需求变化一律**新建** `FEAT-<新序号>`；旧 Feature 仅可改 `status`（→ `done`）与关联字段。唯一例外：能指出旧需求本身有问题——须在 P1 输出中显式列出，经 G0 确认后才允许修改其正文。
 
@@ -145,11 +146,11 @@
 | 策略 | 适用 |
 |------|------|
 | `checklist`（默认） | 常规实现；未声明时视同 checklist；**仅表达意图** |
-| `skip` | 记录「希望跳过」的意图；**不改变** Go 后判定（仍按 Review 计数询问/强制） |
+| `skip` | 仅记录「希望跳过」的意图；**不改变** Go 后判定（默认 checklist；用户主动明确不需要时才可 skip） |
 
 不确定时选 `checklist`。勿为省一轮对话默认写 `skip`。
 
-> Go 结束后先看**高风险路径**（清单见 `reference/review.md`）：命中即强制 checklist、不询问；未命中再按 **Review 计数**（见 `reference/review.md`；**排除 `docs/` 与索引**）：计数 > 3 强制 checklist；≤ 3 询问是否跳过，仅用户明确不需要才 skip。§7 不单独决定 skip。无论 Review 是否执行，收尾 **G2 需求回溯一律必做**。
+> Go 结束后先看**高风险路径**（清单见 `reference/review.md`）：命中即强制 checklist、不询问、不可 skip；未命中默认直接 checklist，不再询问；用户主动明确不需要时才可 skip。Review 计数（排除 `docs/` 与索引）仅作报告 / retro 指标（见 `reference/review.md`）。§7 不单独决定 skip。无论 Review 是否执行，收尾 **G2 需求回溯一律必做**。
 
 ### P2.7 输出摘要并停止（G1）
 
@@ -167,7 +168,7 @@
 
 ## quick 变体（`tier: quick`）
 
-- 入口 `/flow quick`，判定与护栏见 `reference/quick.md`
+- 入口 `/flow quick`；需求符合判定时 `/flow` 也可默认进入。判定与护栏见 `reference/quick.md`
 - 复用现有 Feature，不新建（无归属才建最小 Feature）；不改其正文
 - **不要求覆盖矩阵**；`covers` 可省略或为空
 - G0 + G1 合并为一次确认；确认后写 Plan（必要章节：§1–§5 + §8，不硬压页数）并实现

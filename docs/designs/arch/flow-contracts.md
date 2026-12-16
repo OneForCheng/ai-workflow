@@ -21,7 +21,7 @@ updated: 2026-12-16
 | 任务拆分 | Plan §4 三件套 | `--trace` |
 | 质量门 | `docs/standards/quality-gates.md` | `--gates` |
 | Feature 冻结 | feature 的 `frozen` | 结构校验 |
-| Review 触发 | 高风险路径表 | 人工 + 计数 |
+| Review 触发 | 高风险路径表 | 高风险强制 + 默认 checklist |
 
 ## 文档锚点（anchors）
 
@@ -44,12 +44,13 @@ updated: 2026-12-16
 
 | tier | 适用 | Plan 要求 | Review |
 |------|------|-----------|--------|
-| `standard`（默认） | 常规需求 | 覆盖矩阵 + `covers` 声明本轮 AC | 风险/计数判定 |
+| `standard`（默认） | 常规需求 | 覆盖矩阵 + `covers` 声明本轮 AC | 默认 checklist；高风险强制 |
 | `quick` | 修补、文案、样式、小优化（语义优先，≤5 文件辅助） | 必要章节的 Plan（§1–§5 + §8）；矩阵可省、`covers` 可空 | 与 standard 相同 |
 
 - quick 复用现有 Feature：不改正文；Go 仅允许 `## 关联` 追加一行；改 AC/范围/业务规则则升 standard
 - 复用定位只走「用户点名 / `features/README` 按 scope / 上个 Plan 关联」，最多 2 篇
 - `tier` 只影响 Plan 形状，**不影响 Review 判定**；`frozen` 哈希不含关联，追加安全
+- 未显式指定档位时：取得需求并完成 P1 最小读取后先按 `quick.md` 判档；符合 quick 条件且用户未显式要求 standard → 默认进入 quick 一次确认（用户可改 standard）
 
 ## 质量门契约与失败归因
 
@@ -69,13 +70,24 @@ updated: 2026-12-16
 
 ## Review 触发
 
-先风险、后数量：
-
 | 情形 | 行为 |
 |------|------|
-| 命中高风险路径（清单见 `.agents/skills/flow/reference/review.md`） | 强制 checklist，不询问 |
-| 未命中且非 docs 改动 > 3 个文件 | 强制 checklist |
-| 未命中且 ≤ 3 个文件 | 询问；仅明确不需要才 skip |
+| 命中高风险路径（清单见 `.agents/skills/flow/reference/review.md`） | 强制 checklist，不询问，不可 skip |
+| 未命中高风险 | 默认 checklist，不再询问；用户主动明确不需要 Review 时才可 skip |
+
+- Review 计数（排除 `docs/`）仅作报告 / retro 指标，不再参与询问或 skip 判定
+- Plan §7 仅记录期望意图；skip 只能由用户主动明确发起
+
+## Compound 落点分级
+
+| 档 | 默认 | 判定 |
+|----|------|------|
+| A 自动采纳 | 直接写入 + Plan / G2 逐条可见 | 仓库内、可逆、增量为主；不改 CI / 质量门 / 依赖 / skill；不跨仓 / 全局；不碰高风险；含 AGENTS / standard 增量与已有工具内测试 / lint 修补 |
+| B 人工确认 | 所有 B 项合并为一次问题 | A 之外；含依赖 / skill 安装 / CI 或质量门配置 / 跨仓或全局 / 安全权限数据发布 / 改删既有规则 / 改 Feature 需求 / A 验证失败 |
+| C 只记录 | 写 Plan 遗留，不阻塞 | 证据不足 / 规模过大 / 超出本轮 |
+
+- A 不设文件数小上限；采纳后重跑 `flow-check docs --strict`（改测试 / lint 时再跑相关门禁），失败不提交并转 B
+- skill 草稿仍只出在对话；skill 安装、新依赖归 B；用户可随时撤销 A 自动采纳
 
 ## 收尾总结与提交契约
 
@@ -85,11 +97,26 @@ updated: 2026-12-16
 | 摘要来源 | 优先 Plan §8 `变更总结`（Go 事后事实）；缺失 / Review 有 P1 修复 / 文件集不一致时按实际 diff 生成；禁止照抄 P2 方案 |
 | message | `[用户名] #卡号 type: 摘要`；type 白名单与卡号推断见 flow skill 的 `reference/summary.md` / `scripts/flow-commit.mjs` |
 | 署名 | 用户名 / 卡号 MUST 来自 `flow-commit --dry-run` / `--check-message`；脚本不可用写 `<由脚本推断>`；禁止 `owner` / 邮箱前缀旁证 |
-| 仓解析 | `--repo` > cwd 所在仓 > `.flow/repos.json` > 深度 1 探测 > exit 4（无载体） |
+| 会话提交授权 | 首次明确确认后 `会话 × 仓库 × user × card` 复用；新会话 / 换仓 / `--all-repos` / 身份变化 / 撤销 / 上下文不确定时重新询问；不落盘、不跨会话 |
+| 仓解析 | 由 `scripts/flow-repos.mjs` 共享：`--repo` > cwd 所在仓 > `.flow/repos.json` > 深度 1 探测 > exit 4（无载体） |
 | 多仓提交 | 非 dry-run 且 >1 脏仓必须 `--all-repos` / `--repo`，否则 exit 5；逐仓 add + commit；失败即停，exit 3 |
 | 脚本 | `scripts/flow-commit.mjs`：`--dry-run` / `--repo` / `--all-repos` / `--check-message`；`--self-test` 自测；exit 0/1/2/3/4/5 |
 | run 差异 | 逐任务 commit 由授权信封放行，使用同一脚本与 message 格式；晨报只给整轮候选，不追加提交 |
-| 禁止 | 未确认提交（run 信封除外）；多仓静默批量提交；push / merge / 改历史；提交失败后重置改动 |
+| 禁止 | 首次 / 授权失效时未确认提交（run 信封除外）；多仓静默批量提交；push / merge / 改历史；提交失败后重置改动 |
+
+## 文档辅助脚本
+
+`scripts/flow-doc.mjs` 为独立 helper；`flow-check` 保持只读。
+
+| 命令 | 作用 | 写文件 |
+|------|------|--------|
+| `sync-index [docsDir] [--write]` | 从 front-matter 生成五目录 README 索引；默认预览，`--write` 才写；保留既有行顺序 | 仅 `--write` |
+| `plan-facts [--repo] [--all-repos] [--cwd]` | 复用 `flow-repos.mjs` 的仓库解析，输出本轮改动文件与 Review 计数（排除根 `docs/`）；支持 repo / workspace | 否 |
+| `--self-test` | 临时仓库 / 索引样本自测 | 否 |
+
+- `flow-repos.mjs` 与 `flow-commit` 共用解析优先级（`--repo` > cwd 仓 > `.flow/repos.json` > 深度 1）；workspace 按仓输出 `<repo>/<path>`，Review 计数跨仓汇总
+- `plan-facts` 只读：多脏仓默认全部列出，不触发提交的 exit 5；`unmanaged` 仅提示；无载体 exit 4
+- 索引行：`类型`（others）= ID 前缀小写；`feature`（plans）= front-matter `feature`；`domain` / `owner` / `scope` / `status` / 日期取自 front-matter
 
 ## checker 子命令
 

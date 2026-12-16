@@ -13,3 +13,4 @@
 | FEAT-007 | retro 输出完整性与 G2 门禁增强 | workflow, retro, signals, quality-gates | done | BA | 2026-11-27 | [features/FEAT-007-flow-output-gate.md](FEAT-007-flow-output-gate.md) |
 | FEAT-008 | 信号卫生：meta 路径摩擦、waiver 分流、实验年龄 | workflow, retro, signals, quality-gates | done | BA | 2026-12-02 | [features/FEAT-008-signals-meta-waiver-exp-age.md](FEAT-008-signals-meta-waiver-exp-age.md) |
 | FEAT-009 | 上游小修：『无新增』摩擦与可复制门禁命令 | workflow, signals, quality-gates | done | BA | 2026-12-16 | [features/FEAT-009-upstream-small-fixes.md](FEAT-009-upstream-small-fixes.md) |
+| FEAT-010 | flow 减负：授权分级与文档自动化 | workflow, autonomy, docs | done | BA | 2026-12-16 | [features/FEAT-010-flow-autonomy-docs.md](FEAT-010-flow-autonomy-docs.md) |
