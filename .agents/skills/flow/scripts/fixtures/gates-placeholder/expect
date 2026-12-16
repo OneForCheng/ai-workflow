@@ -1,0 +1,4 @@
+exit: 1
+flags: gates
+质量门 typecheck 的 full 命令仍是占位符
+质量门 lint 的 fast 命令仍是占位符

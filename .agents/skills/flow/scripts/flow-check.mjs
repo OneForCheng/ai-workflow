@@ -682,6 +682,9 @@ function parseGates(body) {
   return gates;
 }
 
+/** 整值占位符（`<命令>`）；不匹配命令内部的 shell 重定向 / 进程替换 */
+const GATE_PLACEHOLDER_RE = /^<[^<>\n]+>$/;
+
 function checkGates(res) {
   const p = join(res.docsDir, 'standards', 'quality-gates.md');
   if (!existsSync(p)) {
@@ -703,6 +706,12 @@ function checkGates(res) {
       err(res, `质量门 ${id} 的 layer 非法：${g.layer || '缺失'}（允许 term/req/code/arch/func/doc）`);
     }
     if (!g.full) err(res, `质量门 ${id} 缺少 full 命令`);
+    if (g.full && GATE_PLACEHOLDER_RE.test(g.full)) {
+      err(res, `质量门 ${id} 的 full 命令仍是占位符：${g.full}`);
+    }
+    if (g.fast && g.fast !== 'none' && GATE_PLACEHOLDER_RE.test(g.fast)) {
+      err(res, `质量门 ${id} 的 fast 命令仍是占位符：${g.fast}`);
+    }
     if (g.on_fail && !['fix', 'park'].includes(g.on_fail)) {
       err(res, `质量门 ${id} 的 on_fail 非法：${g.on_fail}（允许 fix/park）`);
     }
@@ -879,8 +888,8 @@ function fieldAfter(body, prefix) {
   return vals.join(' ');
 }
 
-/** 「无」判定：只认独立值（`无` / `无 / …` / `无（…）` / `无｜…` / `无。`），避免「无法…」「无 .agents」「无 CI 权限」被误判 */
-const NONE_VALUE_RE = /^无(?=$|[\s]*[\/／（(：:、,，。;；｜|]|。(?:\s|$))/;
+/** 「无」判定：只认独立值（`无` / `无新增` / `无新增（…）` / `无 / …` / `无（…）` / `无｜…` / `无。`），避免「无法…」「无 .agents」「无 CI 权限」被误判 */
+const NONE_VALUE_RE = /^无(?:新增)?(?=$|[\s]*[\/／（(：:、,，。;；｜|]|。(?:\s|$))/;
 
 const isNoneValue = (v) => NONE_VALUE_RE.test(String(v).trim());
 
