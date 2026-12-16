@@ -99,4 +99,5 @@ node .agents/skills/flow/scripts/flow-doc.mjs --self-test         # 文档辅助
 - 每 5 轮或信号触发时 `/retro`：读 `--signals`，记录写 `docs/others/retro/`，只出建议
 - Review 默认 `checklist`；高风险路径命中即强制且不可 skip（清单见 flow/reference/review.md）；未命中默认直接 checklist、不再询问（用户主动明确不需要才可 skip）；Review 计数仅作报告 / retro 指标；结束前必须做需求回溯；Compound 有洞察才写，按 A/B/C 三档（A 自动采纳、B 合并一次确认、C 只记录）
 - 小改符合 quick 判定时 `/flow` 默认进入 quick 一次确认（用户可改 standard）；提交按会话授权：同会话、同授权范围（单仓或已授权 workspace 的成员仓清单）、同 user/card 可复用首次确认
+- 质量门：有检查命令的项目在 `/flow init` 生成 quality-gates 契约并实测 `fast`；运行前置 / 已知失败写入契约，首次 Go 缺项时补齐
 - 校验：`node "$FLOW_ROOT/scripts/flow-check.mjs"`（本仓示例：`node .agents/skills/flow/scripts/flow-check.mjs`）

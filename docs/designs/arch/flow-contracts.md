@@ -57,6 +57,9 @@ updated: 2026-12-16
 契约文件 `docs/standards/quality-gates.md`，`gates` 列表字段：`id` / `layer`（term·req·code·arch·func·doc）/ `fast` / `full` / `on_fail`（fix·park）。
 
 - Go 迭代跑 `fast`，收尾与 CI 跑 `full`；`fast: none` 表示缺局部入口
+- 有质量命令的项目由 `/flow init` 生成契约（非可选）；无检查命令才跳过。契约的 `## 运行前置` 记录工具链 / 环境变量 / 实际替代命令 / `fast` 结果 / 已知失败
+- init 在默认本地环境逐个实测非 `none` 的 `fast`；缺工具不自动安装；`fast` 实际等价 `full` 或长期红时写 `fast: none` / 记缺局部入口摩擦，不冒充 fast；已有契约只补「运行前置」节
+- 首次 Go 若契约 / 运行前置缺失先补齐并实测；之后每轮仍跑 `fast` 基线；命令或环境前置变化后重跑更新「运行前置」
 - `fast` / `full` 必须是可直接复制的实际命令；整值 `<…>` 占位符由 `--gates` 报 ERROR，`fast: none` 合法
 - 需额外参数 / 环境变量 / 工具链时，完整命令写进契约对应字段或 `AGENTS.md` 显眼入口，并在 Plan §8「基线」记录实际命令；已知基线红仍按 waiver / 摩擦归因，不要求全绿
 - 归因四分：**本轮引入**（修，最多 3 次）/ **既有基线红**（只写 waiver；系统性可改进时另记摩擦）/ **环境·flake**（只记摩擦，不写 waiver）/ **门禁本身错**（摩擦 + 机检建议）

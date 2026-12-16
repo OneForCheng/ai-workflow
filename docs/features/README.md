@@ -15,3 +15,4 @@
 | FEAT-009 | 上游小修：『无新增』摩擦与可复制门禁命令 | workflow, signals, quality-gates | done | BA | 2026-12-16 | [features/FEAT-009-upstream-small-fixes.md](FEAT-009-upstream-small-fixes.md) |
 | FEAT-010 | flow 减负：授权分级与文档自动化 | workflow, autonomy, docs | done | BA | 2026-12-16 | [features/FEAT-010-flow-autonomy-docs.md](FEAT-010-flow-autonomy-docs.md) |
 | FEAT-011 | 提交会话授权支持 workspace 多仓 | workflow, autonomy, commit, workspace | done | BA | 2026-12-16 | [features/FEAT-011-workspace-commit-grant.md](FEAT-011-workspace-commit-grant.md) |
+| FEAT-012 | 质量门初始化：契约必建与 fast 实测 | workflow, quality-gates, init | done | BA | 2026-12-16 | [features/FEAT-012-gate-init-smoke.md](FEAT-012-gate-init-smoke.md) |

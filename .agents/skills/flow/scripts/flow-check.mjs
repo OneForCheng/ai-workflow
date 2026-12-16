@@ -688,7 +688,7 @@ const GATE_PLACEHOLDER_RE = /^<[^<>\n]+>$/;
 function checkGates(res) {
   const p = join(res.docsDir, 'standards', 'quality-gates.md');
   if (!existsSync(p)) {
-    warn(res, `未定义质量门契约（可选）：${res.docsDir}/standards/quality-gates.md`);
+    warn(res, `未定义质量门契约：有质量命令的项目应在 /flow init 生成（${res.docsDir}/standards/quality-gates.md）`);
     return;
   }
   const gates = parseGates(readFileSync(p, 'utf8'));
