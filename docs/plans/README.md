@@ -17,3 +17,4 @@
 | PLAN-20261202-signals-meta-waiver-exp-age | 信号卫生（meta / waiver 分流 / exp_age）实现方案 | FEAT-008 | workflow, retro, signals, quality-gates | done | 2026-12-02 | [plans/PLAN-20261202-signals-meta-waiver-exp-age.md](PLAN-20261202-signals-meta-waiver-exp-age.md) |
 | PLAN-20261216-upstream-small-fixes | 上游小修：『无新增』摩擦与可复制门禁命令 | FEAT-009 | workflow, signals, quality-gates | done | 2026-12-16 | [plans/PLAN-20261216-upstream-small-fixes.md](PLAN-20261216-upstream-small-fixes.md) |
 | PLAN-20261216-flow-autonomy-docs | flow 减负：授权分级与文档自动化实现方案 | FEAT-010 | workflow, autonomy, docs | done | 2026-12-16 | [plans/PLAN-20261216-flow-autonomy-docs.md](PLAN-20261216-flow-autonomy-docs.md) |
+| PLAN-20261216-workspace-commit-grant | 提交授权支持 workspace 多仓实现方案 | FEAT-011 | workflow, autonomy, commit, workspace | done | 2026-12-16 | [plans/PLAN-20261216-workspace-commit-grant.md](PLAN-20261216-workspace-commit-grant.md) |

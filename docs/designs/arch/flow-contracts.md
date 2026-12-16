@@ -97,9 +97,9 @@ updated: 2026-12-16
 | 摘要来源 | 优先 Plan §8 `变更总结`（Go 事后事实）；缺失 / Review 有 P1 修复 / 文件集不一致时按实际 diff 生成；禁止照抄 P2 方案 |
 | message | `[用户名] #卡号 type: 摘要`；type 白名单与卡号推断见 flow skill 的 `reference/summary.md` / `scripts/flow-commit.mjs` |
 | 署名 | 用户名 / 卡号 MUST 来自 `flow-commit --dry-run` / `--check-message`；脚本不可用写 `<由脚本推断>`；禁止 `owner` / 邮箱前缀旁证 |
-| 会话提交授权 | 首次明确确认后 `会话 × 仓库 × user × card` 复用；新会话 / 换仓 / `--all-repos` / 身份变化 / 撤销 / 上下文不确定时重新询问；不落盘、不跨会话 |
+| 会话提交授权 | 单仓：首次明确确认后 `会话 × 仓库 × user × card`；workspace：首次明确确认 `--all-repos` 后 `会话 × workspace × 成员仓清单 × user × card`；同范围 / 身份 dry-run 后复用；新会话 / 换范围 / 成员清单变化 / 身份变化 / 撤销 / 上下文不确定时重新询问；不落盘、不跨会话 |
 | 仓解析 | 由 `scripts/flow-repos.mjs` 共享：`--repo` > cwd 所在仓 > `.flow/repos.json` > 深度 1 探测 > exit 4（无载体） |
-| 多仓提交 | 非 dry-run 且 >1 脏仓必须 `--all-repos` / `--repo`，否则 exit 5；逐仓 add + commit；失败即停，exit 3 |
+| 多仓提交 | 非 dry-run 且 >1 脏仓必须 `--all-repos` / `--repo`，否则 exit 5；已建立 workspace 会话授权时可按授权复用 `--all-repos`；逐仓 add + commit；失败即停，exit 3 |
 | 脚本 | `scripts/flow-commit.mjs`：`--dry-run` / `--repo` / `--all-repos` / `--check-message`；`--self-test` 自测；exit 0/1/2/3/4/5 |
 | run 差异 | 逐任务 commit 由授权信封放行，使用同一脚本与 message 格式；晨报只给整轮候选，不追加提交 |
 | 禁止 | 首次 / 授权失效时未确认提交（run 信封除外）；多仓静默批量提交；push / merge / 改历史；提交失败后重置改动 |
